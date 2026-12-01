@@ -11,7 +11,6 @@ import {
   TextArea,
 } from '@components/forms/fields';
 import InvoiceSelect from '@components/private/InvoiceSelect';
-import FieldShell from '@components/forms/fields/FieldShell';
 import MessageAlert from '@components/ui/MessageAlert';
 import { Button, IconButton } from '@components/ui/buttons';
 
@@ -133,7 +132,6 @@ export default function TransactionFormSidebar({
       amount: amount.toFixed(2),
       occurred_at: occurredAt.toISOString(),
       invoice: values.type === 'expense' ? values.invoice ?? null : null,
-      invoice_month: values.type === 'expense' && values.invoice ? invoiceMonth : null,
     });
 
     if (saved) {
@@ -266,24 +264,9 @@ export default function TransactionFormSidebar({
                   onChange={(invoice) => updateField('invoice', invoice)}
                 />
                 {values.invoice && (
-                  <FieldShell
-                    id="transaction-invoice-month"
-                    label="Mês da fatura"
-                    className="form-grid__item--span-2"
-                  >
-                    <input
-                      className="field-control"
-                      id="transaction-invoice-month"
-                      type="month"
-                      value={invoiceMonth}
-                      disabled={isSaving}
-                      onChange={(event) => {
-                        if (/^[0-9]{4}-(0[1-9]|1[0-2])$/.test(event.target.value)) {
-                          updateField('invoice_month', event.target.value);
-                        }
-                      }}
-                    />
-                  </FieldShell>
+                  <p className="form-grid__item--span-4">
+                    A data do gasto e o fechamento definem o mês da fatura.
+                  </p>
                 )}
               </>
             )}

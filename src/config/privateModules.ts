@@ -7,6 +7,7 @@ import {
   HandCoins,
   LayoutDashboard,
   ShoppingBag,
+  Target,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -47,6 +48,12 @@ export const privateModules = {
     description: 'Planeje suas próximas compras.',
     icon: ShoppingBag,
   },
+  goals: {
+    path: '/app/metas',
+    title: 'Metas financeiras',
+    description: 'Acompanhe seus objetivos e planeje seus aportes.',
+    icon: Target,
+  },
   investments: {
     path: '/app/investimentos',
     title: 'Meus investimentos',
@@ -73,7 +80,7 @@ export const privateNavigationGroups: {
   { title: 'Visão geral', modules: ['dashboard'] },
   {
     title: 'Organização',
-    modules: ['transactions', 'payables', 'debtors', 'monthlies', 'wishlist'],
+    modules: ['transactions', 'payables', 'debtors', 'monthlies', 'wishlist', 'goals'],
   },
   {
     title: 'Investimentos',

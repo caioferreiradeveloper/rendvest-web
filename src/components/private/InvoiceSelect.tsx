@@ -72,7 +72,7 @@ export default function InvoiceSelect({
       <SelectField
         id={id}
         label="Fatura (opcional)"
-        fieldClassName="form-grid__item--span-2"
+        fieldClassName="form-grid__item--span-4"
         disabled={disabled || isLoading}
         options={options}
         value={value ?? ''}

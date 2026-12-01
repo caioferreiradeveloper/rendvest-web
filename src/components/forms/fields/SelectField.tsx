@@ -252,7 +252,7 @@ export default function SelectField<Value extends string>({
               </button>
             ))}
           </div>,
-          document.body,
+          triggerRef.current?.closest('dialog[open]') ?? document.body,
         )}
       </div>
     </FieldShell>

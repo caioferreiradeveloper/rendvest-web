@@ -42,15 +42,13 @@ export default function MonthlyFormSidebar({
     invoice: monthly?.invoice ?? null,
     start_date: monthly?.start_date ?? getToday(),
     end_date: monthly?.end_date ?? null,
+    due_day: monthly ? monthly.due_day ?? Number(monthly.start_date.slice(-2)) : null,
+    closing_day: monthly?.closing_day ?? null,
   }));
   const [formError, setFormError] = useState<string | null>(null);
-  const kind = values.is_invoice ? 'invoice' : values.type;
   const title = values.is_invoice
     ? monthly ? 'Editar fatura' : 'Nova fatura'
     : monthly ? 'Editar mensalidade' : 'Nova mensalidade';
-  const kindOptions = values.is_invoice
-    ? [{ value: 'invoice', label: 'Fatura' } as const]
-    : monthlyTypeOptions;
 
   // Effect to handle closing the sidebar on Escape key press and preventing body scroll
   useEffect(() => {
@@ -97,7 +95,9 @@ export default function MonthlyFormSidebar({
       end_date: values.end_date,
       is_invoice: values.is_invoice,
       invoice: values.type === 'expense' && !values.is_invoice ? values.invoice : null,
-      ...(values.is_invoice ? {} : { amount: Number(values.amount).toFixed(2) }),
+      ...(values.is_invoice
+        ? { due_day: values.due_day, closing_day: values.closing_day }
+        : { amount: Number(values.amount).toFixed(2) }),
     })) {
       onClose();
     }
@@ -122,7 +122,7 @@ export default function MonthlyFormSidebar({
         <header className="transaction-drawer__header">
           <div>
             <h2 id="monthly-form-title">{title}</h2>
-            <p>O dia de início define o vencimento mensal.</p>
+            {!values.is_invoice && <p>O dia de início define o vencimento mensal.</p>}
           </div>
           <IconButton
             disabled={isSaving}
@@ -144,42 +144,40 @@ export default function MonthlyFormSidebar({
               value={values.name}
               onChange={(event) => updateField('name', event.target.value)}
             />
-            <SelectField
-              id="monthly-type"
-              label="Tipo"
-              fieldClassName="form-grid__item--span-2"
-              options={kindOptions}
-              disabled={isSaving || values.is_invoice}
-              value={kind}
-              onChange={(option) => {
-                if (option === kind || option === 'invoice') {
-                  return;
-                }
-                setFormError(null);
-                setValues((current) => ({
-                  ...current,
-                  type: option,
-                  invoice: null,
-                }));
-              }}
-            />
             {!values.is_invoice && (
-              <InputNumber
-                id="monthly-amount"
-                label="Valor (R$)"
-                fieldClassName="form-grid__item--span-2"
-                min="0.01"
-                max="9999999999.99"
-                step="0.01"
-                required
-                disabled={isSaving}
-                value={values.amount}
-                onChange={(event) => updateField('amount', event.target.value)}
-              />
+              <>
+                <SelectField
+                  id="monthly-type"
+                  label="Tipo"
+                  fieldClassName="form-grid__item--span-2"
+                  options={monthlyTypeOptions}
+                  disabled={isSaving}
+                  value={values.type}
+                  onChange={(type) => {
+                    if (type === values.type) {
+                      return;
+                    }
+                    setFormError(null);
+                    setValues((current) => ({ ...current, type, invoice: null }));
+                  }}
+                />
+                <InputNumber
+                  id="monthly-amount"
+                  label="Valor (R$)"
+                  fieldClassName="form-grid__item--span-2"
+                  min="0.01"
+                  max="9999999999.99"
+                  step="0.01"
+                  required
+                  disabled={isSaving}
+                  value={values.amount}
+                  onChange={(event) => updateField('amount', event.target.value)}
+                />
+              </>
             )}
             <InputDate
               id="monthly-start-date"
-              label={values.is_invoice ? 'Primeiro vencimento' : 'Data de início'}
+              label="Data de início"
               fieldClassName="form-grid__item--span-2"
               required
               disabled={isSaving}
@@ -195,6 +193,35 @@ export default function MonthlyFormSidebar({
               value={values.end_date ?? ''}
               onChange={(event) => updateField('end_date', event.target.value || null)}
             />
+            {values.is_invoice && (
+              <>
+                <InputNumber
+                  id="invoice-closing-day"
+                  label="Dia do fechamento"
+                  fieldClassName="form-grid__item--span-2"
+                  min="1"
+                  max="31"
+                  step="1"
+                  required
+                  disabled={isSaving}
+                  value={values.closing_day ?? ''}
+                  onChange={(event) => updateField('closing_day', event.target.valueAsNumber || null)}
+                  hint="Se for maior que o dia do vencimento, o fechamento ocorre no mês anterior."
+                />
+                <InputNumber
+                  id="invoice-due-day"
+                  label="Dia do vencimento"
+                  fieldClassName="form-grid__item--span-2"
+                  min="1"
+                  max="31"
+                  step="1"
+                  required
+                  disabled={isSaving}
+                  value={values.due_day ?? ''}
+                  onChange={(event) => updateField('due_day', event.target.valueAsNumber || null)}
+                />
+              </>
+            )}
             {values.type === 'expense' && !values.is_invoice && (
               <InvoiceSelect
                 id="monthly-invoice"

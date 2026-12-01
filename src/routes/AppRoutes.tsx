@@ -1,5 +1,8 @@
 // React imports
+import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes, useParams } from 'react-router-dom';
+import { cookiePolicyPath } from '@components/privacy/cookiePolicy';
+import CookiePolicyPage from '@pages/public/CookiePolicy';
 
 // Auth guard imports
 import { RequireAuth, RequireFinancialArea, RequireGuest, RequireStaff } from '@components/auth/AuthGuards';
@@ -29,6 +32,8 @@ import HomePage from '@pages/public/Home';
 import LoginPage from '@pages/public/Login';
 import NotFoundPage from '@pages/public/NotFound';
 
+const GoalsPage = lazy(() => import('@pages/private/Goals'));
+
 function LegacyFundRedirect() {
   const { ticker = '' } = useParams();
   return <Navigate to={`${privateModules.fiis.path}/${encodeURIComponent(ticker)}`} replace />;
@@ -52,6 +57,7 @@ export default function AppRoutes() {
           <Route path="emprestimos" element={<PayablesPage />} />
           <Route path="devedores" element={<DebtorsPage />} />
           <Route path="lista-de-desejos" element={<WishlistPage />} />
+          <Route path="metas" element={<Suspense fallback={<p role="status">Carregando metas…</p>}><GoalsPage /></Suspense>} />
           <Route path="mensalidades" element={<MonthliesPage />} />
           <Route path="assinaturas" element={<Navigate to="/app/mensalidades" replace />} />
           <Route path="investimentos" element={<InvestmentsPage />} />
@@ -83,6 +89,7 @@ export default function AppRoutes() {
         <Route path="/cadastre-se" element={<RequireGuest><RegisterPage /></RequireGuest>} />
         <Route path="/contato" element={<ContactPage />} />
         <Route path="/sobre" element={<AboutPage />} />
+        <Route path={cookiePolicyPath} element={<CookiePolicyPage />} />
       </Route>
       <Route path="*" element={<NotFoundPage />} />
     </Routes>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, Eye, Mail, UserRound, UserRoundCheck, UserRoundX, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Eye, Mail, Trash2, UserRound, UserRoundCheck, UserRoundX, type LucideIcon } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import MessageAlert from '@components/ui/MessageAlert';
 import { Button, ButtonLink, IconButton } from '@components/ui/buttons';
@@ -207,6 +207,29 @@ export function AdminUsersPage({ pending = false }: { pending?: boolean }) {
     }
   }
 
+  async function resetData(user: AdminUser) {
+    const confirmed = window.confirm(
+      `Zerar os dados de ${user.email}? Os registros financeiros e as notificações pessoais serão excluídos permanentemente. A conta continuará cadastrada.`,
+    );
+    if (!confirmed) {
+      return;
+    }
+
+    setSavingId(user.id);
+    try {
+      await administrationService.resetUserData(user.id);
+      showToast({
+        kind: 'success',
+        title: 'Dados zerados',
+        message: `Os dados de ${user.email} foram excluídos.`,
+      });
+    } catch (error) {
+      showToast(toApiAlert(error, 'Não foi possível zerar os dados do usuário.'));
+    } finally {
+      setSavingId(null);
+    }
+  }
+
   const { title, icon } = pending ? administrationLinks.pending : administrationLinks.users;
   return (
     <AdministrationList
@@ -250,6 +273,14 @@ export function AdminUsersPage({ pending = false }: { pending?: boolean }) {
                   icon={<ActionIcon size="var(--icon-size-16)" />}
                   disabled={savingId !== null}
                   onClick={() => void changeStatus(user, action)}
+                />
+              )}
+              {user.can_manage && !pending && (
+                <IconButton
+                  label={`Zerar dados de ${user.email}`}
+                  icon={<Trash2 size="var(--icon-size-16)" />}
+                  disabled={savingId !== null}
+                  onClick={() => void resetData(user)}
                 />
               )}
             </td>

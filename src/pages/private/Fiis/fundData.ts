@@ -80,7 +80,7 @@ export async function loadFundData(ticker: string, signal: AbortSignal) {
 
   const [profile, distributions, stats, series, quote] = await Promise.all([
     getSection<FundProfile>(path, signal),
-    getSection<Distributions>(`${path}distributions/`, signal),
+    loadFundDistributions(ticker, signal),
     getSection<FundStats>(`${path}stats/`, signal),
     getSection<{ prices: FundPrice[] }>(`${path}prices/`, signal),
     getSection<FundQuote>(`${path}quote/`, signal),
@@ -99,4 +99,8 @@ export async function loadFundData(ticker: string, signal: AbortSignal) {
     quote: quote.data,
     notFound: [profile, distributions, stats, series, quote].every(({ status }) => status === 404),
   };
+}
+
+export function loadFundDistributions(ticker: string, signal: AbortSignal) {
+  return getSection<Distributions>(`/api/v1/investments/funds/${encodeURIComponent(ticker)}/distributions/`, signal);
 }
