@@ -11,6 +11,8 @@ export interface MonthlyPayload {
   invoice?: string | null;
   start_date: string;
   end_date: string | null;
+  due_day?: number | null;
+  closing_day?: number | null;
 }
 
 export interface MonthlySettlementPayload {
@@ -18,6 +20,7 @@ export interface MonthlySettlementPayload {
   month: string;
   amount?: string;
   settled_on?: string;
+  installments?: number;
 }
 
 export interface MonthlySettlement {
@@ -26,6 +29,9 @@ export interface MonthlySettlement {
   type: TransactionType;
   amount: string;
   settled_on: string;
+  installments: number;
+  invoice: string | null;
+  invoice_months: string[];
 }
 
 export interface Monthly extends MonthlyPayload {
@@ -34,6 +40,7 @@ export interface Monthly extends MonthlyPayload {
   invoice_total?: string | null;
   month: string;
   due_date: string | null;
+  closing_date: string | null;
   is_settled: boolean;
   settlement: MonthlySettlement | null;
   created_at: string;

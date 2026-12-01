@@ -1,0 +1,237 @@
+dialog.goals-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  max-width: 100%;
+  max-height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--color-text-primary);
+  animation: transaction-fade-in 160ms ease both;
+
+  &:not([open]) { display: none; }
+
+  &::backdrop {
+    background: rgb(17 28 20 / 44%);
+    animation: transaction-fade-in 160ms ease both;
+  }
+}
+
+.goals-table {
+  min-width: 760px;
+}
+
+.goals-table__name,
+.goals-table__progress {
+  display: grid;
+  gap: 4px;
+
+  small {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-11);
+  }
+}
+
+.goals-table__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.goals-table__progress progress,
+.goals-detail progress {
+  width: 100%;
+  max-width: 160px;
+  height: 6px;
+  accent-color: var(--color-primary);
+}
+
+.goal-status {
+  display: inline-block;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--color-surface-secondary);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-12);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.goal-status--reached {
+  background: var(--color-highlight);
+  color: var(--color-primary);
+}
+
+.goals-field-note,
+.goals-plan p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-13);
+}
+
+.goals-detail {
+  flex: 1;
+
+  > :is(.goals-field-note, .goals-plan, .goals-detail__feedback) {
+    margin-top: 14px;
+  }
+}
+
+.goals-form__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.goals-form__grid {
+  label {
+    display: grid;
+    gap: 5px;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-13);
+  }
+
+  input,
+  select {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 10px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 8px;
+    background: var(--color-surface);
+    color: var(--color-text-primary);
+    font: inherit;
+  }
+}
+
+dialog.goal-delete-dialog {
+  position: fixed;
+  box-sizing: border-box;
+  width: min(calc(100% - 40px), 420px);
+  margin: auto;
+  color: var(--color-text-primary);
+
+  &::backdrop {
+    background: rgb(17 28 20 / 52%);
+  }
+}
+
+.goals-plan {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface-secondary);
+
+  h3,
+  h4 {
+    margin: 0;
+  }
+
+  &__contribution {
+    padding: 12px;
+    border-radius: 8px;
+    background: var(--color-highlight);
+
+    strong {
+      color: var(--color-primary);
+      font-size: var(--font-size-19);
+    }
+  }
+
+  &__options {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      padding: 12px;
+      border: 1px solid var(--color-border);
+      border-radius: 8px;
+      background: var(--color-surface);
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .goals-form__grid { grid-template-columns: 1fr; }
+}
+
+.goals-plan__cdi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+
+  label {
+    display: grid;
+    gap: 4px;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-13);
+  }
+
+  input {
+    width: 120px;
+    min-height: 36px;
+    padding: 6px 8px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 8px;
+    background: var(--color-surface);
+    color: var(--color-text-primary);
+    font: inherit;
+  }
+}
+
+.goals-plan__sources {
+  margin: 0;
+  padding-inline-start: 18px;
+  font-size: var(--font-size-13);
+
+  a {
+    color: var(--color-primary);
+    text-decoration: underline;
+  }
+}
+
+.goals-progress-form {
+  margin-top: 14px;
+
+  > :is(p, .message-alert) {
+    flex-basis: 100%;
+  }
+
+  input {
+    width: 100%;
+  }
+}
+
+.goals-plan__timeline {
+  max-height: 280px;
+  overflow: auto;
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--font-size-12);
+  }
+
+  caption {
+    padding-block: 8px;
+    text-align: left;
+  }
+
+  th,
+  td {
+    padding: 6px;
+    border-bottom: 1px solid var(--color-border);
+    text-align: right;
+  }
+
+  th:first-child,
+  td:first-child {
+    text-align: left;
+  }
+}

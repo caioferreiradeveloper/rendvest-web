@@ -134,6 +134,7 @@ function parseTransactionPage(payload: unknown): TransactionPage {
 
 export async function listTransactions(
   params: TransactionListParams,
+  signal?: AbortSignal,
 ): Promise<TransactionPage> {
   const query = new URLSearchParams({
     page: String(params.page),
@@ -155,6 +156,7 @@ export async function listTransactions(
 
   const payload = await apiRequest<unknown>(
     `${transactionsBasePath}?${query.toString()}`,
+    { signal },
   );
   const result = parseTransactionPage(payload);
   if (!Array.isArray(payload)) {

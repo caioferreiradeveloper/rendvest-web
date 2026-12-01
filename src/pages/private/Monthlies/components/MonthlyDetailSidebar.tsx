@@ -40,7 +40,9 @@ export default function MonthlyDetailSidebar({
   const [isSettlementOpen, setIsSettlementOpen] = useState(false);
   const [amount, setAmount] = useState(monthly.amount);
   const [settledOn, setSettledOn] = useState(getToday);
+  const [installments, setInstallments] = useState('1');
   const [bank, setBank] = useState<TransactionBank>('');
+  const settlementInvoice = monthly.settlement?.invoice;
   const total = monthly.invoice_total ?? monthly.amount;
   const canSettle = Boolean(monthly.due_date) && !monthly.is_settled &&
     (!monthly.is_invoice || Number(total) > 0);
@@ -76,6 +78,7 @@ export default function MonthlyDetailSidebar({
       month: monthly.month,
       ...(monthly.is_invoice ? {} : { amount: Number(amount).toFixed(2) }),
       settled_on: settledOn,
+      ...(monthly.invoice ? { installments: Number(installments) } : {}),
     });
   }
 
@@ -116,14 +119,28 @@ export default function MonthlyDetailSidebar({
             <strong>{formatCurrency(monthly.settlement?.amount ?? total)}</strong>
           </div>
           <dl className="transaction-detail__list">
-            <div>
-              <dt>Tipo</dt>
-              <dd>{monthly.is_invoice ? 'Fatura' : type === 'income' ? 'Ganho' : 'Gasto'}</dd>
-            </div>
+            {!monthly.is_invoice && (
+              <div>
+                <dt>Tipo</dt>
+                <dd>{type === 'income' ? 'Ganho' : 'Gasto'}</dd>
+              </div>
+            )}
+            {monthly.is_invoice && (
+              <div>
+                <dt>Fechamento do ciclo</dt>
+                <dd>{monthly.closing_date ? formatDateOnly(monthly.closing_date) : 'A configurar'}</dd>
+              </div>
+            )}
             <div>
               <dt>Vencimento do mês</dt>
               <dd>{monthly.due_date ? formatDateOnly(monthly.due_date) : '—'}</dd>
             </div>
+            {monthly.settlement && monthly.settlement.installments > 1 && (
+              <div>
+                <dt>Parcelas</dt>
+                <dd>{monthly.settlement.installments}</dd>
+              </div>
+            )}
             <div>
               <dt>Situação</dt>
               <dd>{getMonthlyStatus(monthly)}</dd>
@@ -143,14 +160,27 @@ export default function MonthlyDetailSidebar({
               </div>
             )}
           </dl>
-          {(monthly.is_invoice || monthly.invoice) && !isSettlementOpen && (
+          {!isSettlementOpen && monthly.is_invoice && (
             <div className="monthly-settlement">
               <ButtonLink
-                to={`/app/lancamentos?${new URLSearchParams({ fatura: monthly.invoice ?? monthly.id, mes: monthly.month })}`}
+                to={`/app/lancamentos?${new URLSearchParams({ fatura: monthly.id, mes: monthly.month })}`}
                 variant="secondary"
               >
                 Ver gastos da fatura
               </ButtonLink>
+            </div>
+          )}
+          {!isSettlementOpen && settlementInvoice && (
+            <div className="monthly-settlement">
+              {monthly.settlement?.invoice_months.map((month) => (
+                <ButtonLink
+                  key={month}
+                  to={`/app/lancamentos?${new URLSearchParams({ fatura: settlementInvoice, mes: month })}`}
+                  variant="secondary"
+                >
+                  Ver fatura de {month.split('-').reverse().join('/')}
+                </ButtonLink>
+              ))}
             </div>
           )}
           {isSettlementOpen && (
@@ -172,6 +202,19 @@ export default function MonthlyDetailSidebar({
                   onChange={(event) => setAmount(event.target.value)}
                 />
               )}
+              {monthly.invoice && (
+                <InputNumber
+                  id="monthly-settlement-installments"
+                  label="Número de parcelas"
+                  min="1"
+                  max="120"
+                  step="1"
+                  required
+                  disabled={isSaving}
+                  value={installments}
+                  onChange={(event) => setInstallments(event.target.value)}
+                />
+              )}
               <SelectField
                 id="monthly-settlement-bank"
                 label={type === 'income' ? 'Banco do recebimento' : 'Banco do pagamento'}
@@ -190,7 +233,7 @@ export default function MonthlyDetailSidebar({
               />
               <p>
                 {monthly.invoice
-                  ? 'A baixa adiciona o valor à fatura deste mês.'
+                  ? 'A data do pagamento e o fechamento definem a primeira fatura. As demais parcelas entram nas faturas seguintes.'
                   : 'A baixa gera um lançamento em Ganhos e gastos.'}
               </p>
               {error && <MessageAlert kind="error" message={error} />}
@@ -205,6 +248,7 @@ export default function MonthlyDetailSidebar({
                 disabled={isSaving}
                 onClick={() => {
                   setBank('');
+                  setInstallments('1');
                   setIsSettlementOpen(false);
                 }}
                 variant="secondary"

@@ -61,6 +61,9 @@ export const administrationService = {
   changeUserStatus(id: string, action: UserAction) {
     return apiJsonRequest<AdminUser>(`${usersPath}admin/${id}/status/`, 'POST', { action });
   },
+  resetUserData(id: string) {
+    return apiRequest<void>(`${usersPath}admin/${encodeURIComponent(id)}/data/`, { method: 'DELETE' });
+  },
   listMessages(page: number, signal: AbortSignal) {
     return apiRequest<AdminPage<ContactMessage>>(`${usersPath}admin/messages/?page=${page}`, { signal });
   },

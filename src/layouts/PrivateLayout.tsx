@@ -27,6 +27,7 @@ export default function PrivateLayout() {
     privateModules.debtors.path,
     privateModules.monthlies.path,
     privateModules.wishlist.path,
+    privateModules.goals.path,
     administrationLinks.users.path,
     administrationLinks.pending.path,
     administrationLinks.messages.path,

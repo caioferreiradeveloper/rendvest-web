@@ -1,6 +1,7 @@
 import { ArrowUpRight, Sprout } from 'lucide-react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import PublicHeader from '@components/navigation/PublicHeader';
+import { cookiePolicyPath } from '@components/privacy/cookiePolicy';
 import './PublicLayout.scss';
 
 export default function PublicLayout() {
@@ -28,7 +29,7 @@ export default function PublicLayout() {
           </div>
           <div className="container site-footer__legal">
             <span>© {new Date().getFullYear()} Rendvest</span>
-            <span>Feito para cuidar do que vem pela frente.</span>
+            <Link to={cookiePolicyPath}>Política de Cookies</Link>
           </div>
         </footer>
       )}
