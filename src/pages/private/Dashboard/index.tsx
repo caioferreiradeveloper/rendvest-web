@@ -10,7 +10,6 @@ import { getTransactionBankLabel, transactionBankOptions, type TransactionBank }
 import type { SelectFieldOption } from '@components/forms/fields/SelectField';
 import { getDashboard, type DashboardData, type MonthlyFlow } from '../../../services/dashboard/dashboardService';
 import { formatCurrency, formatDate } from '../../../utils/formatters';
-import { portfolioTotal } from '../Investments/demoPortfolio';
 import FinancialOverview from './FinancialOverview';
 import MonthlyResult from './MonthlyResult';
 import PortfolioAllocation from './PortfolioAllocation';
@@ -50,7 +49,7 @@ function SummaryCard({ label, amount, kind, Icon, previous }: {
   const baseline = Number(previous);
   const change = baseline > 0 ? (Number(amount) - baseline) / baseline : null;
   const favorable = change !== null && (kind === 'income' ? change > 0 : change < 0);
-  const caption = kind === 'investments' ? 'Carteira simulada' : 'Sem base de comparação';
+  const caption = kind === 'investments' ? 'Inclui rendimentos confirmados' : 'Sem base de comparação';
 
   return (
     <div className="dashboard-metric">
@@ -224,7 +223,7 @@ export default function DashboardPage() {
               previous={data.history.at(-2)?.income} kind="income" Icon={ArrowDownLeft} />
             <SummaryCard label="Despesas do mês" amount={data.transactions.expenses}
               previous={data.history.at(-2)?.expenses} kind="expense" Icon={ArrowUpRight} />
-            <SummaryCard label="Total investido" amount={portfolioTotal}
+            <SummaryCard label="Total investido" amount={data.investments.balance}
               kind="investments" Icon={ChartNoAxesCombined} />
           </section>
 
@@ -258,7 +257,7 @@ export default function DashboardPage() {
 
           <div className="dashboard-charts dashboard-section">
             <CashFlow history={data.history} transactions={data.transactions} />
-            <PortfolioAllocation />
+            <PortfolioAllocation portfolio={data.investments} />
             <MonthlyResult history={data.history} />
             <FinancialOverview data={data} />
           </div>

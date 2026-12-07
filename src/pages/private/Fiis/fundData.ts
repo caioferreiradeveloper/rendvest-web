@@ -32,7 +32,7 @@ interface FundPrice {
   volume?: Amount;
 }
 
-interface Payment {
+export interface Payment {
   reference_date: string | null;
   record_date: string | null;
   payment_date: string | null;

@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowLeft, ArrowRight, CirclePlus, Eye, Pencil, Target, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { InputNumber } from '@components/forms/fields';
+import { InputCurrency } from '@components/forms/fields';
 import MessageAlert from '@components/ui/MessageAlert';
 import { useToast } from '@contexts/ToastContext';
 import { Button, IconButton } from '@components/ui/buttons';
@@ -328,14 +328,13 @@ function GoalsPageContent({ userId }: { userId: string }) {
             <p className="goals-field-note">{goalTypes[detailGoal.type].source}</p>
             {hasManualAmount(detailGoal.type) ? (
               <form className="goals-plan__cdi goals-progress-form" onSubmit={(event) => void recordProgress(event, detailGoal)}>
-                <InputNumber
+                <InputCurrency
                   key={`${detailGoal.id}-${detailGoal.manualAmount}`}
                   id="goal-progress-amount"
                   name="amount"
                   label={goalAmountLabel(detailGoal.type)}
                   min="0"
                   max="999999999999.99"
-                  step="0.01"
                   defaultValue={detailGoal.manualAmount}
                   required
                   disabled={mutating}

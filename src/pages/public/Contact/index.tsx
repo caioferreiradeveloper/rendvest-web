@@ -2,7 +2,7 @@ import { ArrowUpRight, Mail, MessageCircle, Send } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import {
   InputDate,
-  InputNumber,
+  InputCurrency,
   InputText,
   TextArea,
 } from '@components/forms/fields';
@@ -100,14 +100,13 @@ export default function ContactPage() {
               required
               type="email"
             />
-            <InputNumber
+            <InputCurrency
               id="contact-goal"
               label="Meta mensal (opcional)"
               name="monthlyGoal"
               min={0}
               placeholder="Ex.: 500"
               max={9999999999.99}
-              step="0.01"
               hint="Somente se fizer sentido para sua pergunta."
             />
             <InputDate

@@ -3,7 +3,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { X } from 'lucide-react';
 
 // Component imports
-import { InputDate, InputNumber, InputText } from '@components/forms/fields';
+import { InputDate, InputCurrency, InputText } from '@components/forms/fields';
 import MessageAlert from '@components/ui/MessageAlert';
 import { Button, IconButton } from '@components/ui/buttons';
 
@@ -112,17 +112,16 @@ export default function WishlistItemFormSidebar({
               value={values.name}
               onChange={(event) => updateField('name', event.target.value)}
             />
-            <InputNumber
+            <InputCurrency
               id="item-amount"
               label="Valor (R$)"
               fieldClassName="form-grid__item--span-2"
               min="0.01"
               max="9999999999.99"
-              step="0.01"
               required
               disabled={isSaving}
               value={values.amount}
-              onChange={(event) => updateField('amount', event.target.value)}
+              onValueChange={(value) => updateField('amount', value)}
             />
             <InputDate
               id="wishlist-expected-date"

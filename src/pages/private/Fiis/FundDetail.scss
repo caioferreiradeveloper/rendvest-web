@@ -318,7 +318,8 @@
   margin-bottom: var(--space-14);
 }
 
-.fund-simulator-controls label {
+.fund-simulator-controls > .field,
+.fund-simulator-controls > label {
   display: grid;
   flex: 1 1 180px;
   gap: var(--space-5);

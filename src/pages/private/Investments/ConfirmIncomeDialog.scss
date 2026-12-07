@@ -1,0 +1,26 @@
+dialog.investment-income-confirmation {
+  position: fixed;
+  max-width: calc(100% - 32px);
+  max-height: calc(100% - 32px);
+  color: var(--color-text-primary);
+  animation: transaction-fade-in 160ms ease both;
+
+  &::backdrop {
+    background: rgb(17 28 20 / 52%);
+  }
+
+  .transaction-confirmation__icon {
+    background: color-mix(in srgb, var(--color-warning) 14%, var(--color-surface));
+    color: var(--color-warning);
+  }
+
+  p + p {
+    margin-top: var(--space-5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.investment-income-confirmation {
+    animation: none;
+  }
+}

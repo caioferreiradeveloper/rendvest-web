@@ -2,21 +2,6 @@
   flex-wrap: wrap;
 }
 
-.fii-list__search {
-  display: flex;
-  align-items: end;
-  gap: var(--space-8);
-}
-
-.fii-list__search .field {
-  width: min(280px, 100%);
-  min-width: 0;
-}
-
-.fii-list__search > .button {
-  min-height: 42px;
-}
-
 .fii-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -52,9 +37,26 @@
   color: var(--color-primary);
 }
 
-.fii-card > strong {
+.portfolio-investment-heading strong {
   font-size: var(--font-size-16);
   font-weight: 700;
+}
+
+.portfolio-investment-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  min-width: 0;
+
+  > .transaction-type-icon {
+    flex: 0 0 auto;
+  }
+
+  > div {
+    display: grid;
+    gap: var(--space-3);
+    min-width: 0;
+  }
 }
 
 .fii-card__quantity,
@@ -102,14 +104,6 @@
     padding: var(--space-12);
   }
 
-  .fii-list__search {
-    width: 100%;
-  }
-
-  .fii-list__search .field {
-    flex: 1;
-  }
-
   .fii-list__pagination {
     flex-direction: row;
     align-items: center;
@@ -118,5 +112,141 @@
 
   .fii-list__pagination .transaction-pagination__controls {
     width: auto;
+  }
+}
+
+.fii-grid.portfolio-investment-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+}
+
+.portfolio-investment-card {
+  gap: var(--space-7);
+  padding: var(--space-16);
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+
+  &:hover,
+  &:focus-within {
+    border-color: color-mix(in srgb, var(--color-primary) 36%, var(--color-border));
+    box-shadow: var(--shadow-md);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(-2px);
+    }
+  }
+}
+
+.portfolio-investment-details {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-10) var(--space-12);
+  margin: var(--space-9) 0;
+}
+
+.portfolio-investment-actions {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  margin-top: auto;
+  padding-top: var(--space-12);
+  border-top: 1px solid var(--color-divider);
+
+  > .button {
+    min-height: 40px;
+    padding-inline: var(--space-9);
+    transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+
+    &:active {
+      transform: scale(0.96);
+    }
+  }
+
+  > .button--icon {
+    width: 40px;
+    margin-inline-start: auto;
+  }
+}
+
+.portfolio-investment-balance {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: var(--space-3);
+  padding: var(--space-10) var(--space-12);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--color-highlight), var(--color-surface-secondary));
+
+  dd {
+    color: var(--color-primary);
+    font-size: var(--font-size-20);
+    line-height: 1.2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-investment-card,
+  .portfolio-investment-card:hover,
+  .portfolio-investment-actions > .button,
+  .portfolio-investment-actions > .button:active {
+    transition: none;
+    transform: none;
+  }
+}
+
+.fii-income-metric {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+}
+
+.fii-income-metric .fii-income-basis,
+.fii-income-note {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-12);
+}
+
+.fii-income-fields > .field {
+  grid-column: span 2;
+}
+
+.fii-income-history {
+  display: grid;
+  gap: var(--space-8);
+  padding: var(--space-14);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface-secondary);
+
+  :is(h3, p, dl, dd) {
+    margin: 0;
+  }
+
+  h3 {
+    font-size: var(--font-size-14);
+  }
+
+  dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-8);
+    padding-block: var(--space-8);
+    border-top: 1px solid var(--color-border);
+  }
+
+  > .button {
+    justify-self: start;
+  }
+}
+
+@media (max-width: 760px) {
+  .fii-income-fields > .field {
+    grid-column: 1 / -1;
   }
 }

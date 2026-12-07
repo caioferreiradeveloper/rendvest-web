@@ -3,7 +3,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { X } from 'lucide-react';
 
 // Component imports
-import { InputDate, InputNumber, SelectField } from '@components/forms/fields';
+import { InputDate, InputCurrency, InputNumber, SelectField } from '@components/forms/fields';
 import MessageAlert from '@components/ui/MessageAlert';
 import { Button, ButtonLink, IconButton } from '@components/ui/buttons';
 
@@ -190,16 +190,15 @@ export default function MonthlyDetailSidebar({
               onSubmit={handleSettlementSubmit}
             >
               {!monthly.is_invoice && (
-                <InputNumber
+                <InputCurrency
                   id="monthly-settlement-amount"
                   label={type === 'income' ? 'Valor recebido (R$)' : 'Valor pago (R$)'}
                   min="0.01"
                   max="9999999999.99"
-                  step="0.01"
                   required
                   disabled={isSaving}
                   value={amount}
-                  onChange={(event) => setAmount(event.target.value)}
+                  onValueChange={(value) => setAmount(value)}
                 />
               )}
               {monthly.invoice && (

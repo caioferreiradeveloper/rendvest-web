@@ -128,12 +128,14 @@ export default function TransactionDetailSidebar({
         </div>
 
         <footer className="transaction-form__actions">
-          <Button onClick={onDelete} variant="secondary">
-            Excluir
-          </Button>
-          <Button onClick={onEdit} iconPosition="leading">
-            Editar lançamento
-          </Button>
+          {transaction.investment_generated ? (
+            <span>Lançamento gerado pelos investimentos.</span>
+          ) : (
+            <>
+              <Button onClick={onDelete} variant="secondary">Excluir</Button>
+              <Button onClick={onEdit} iconPosition="leading">Editar lançamento</Button>
+            </>
+          )}
         </footer>
       </aside>
     </div>

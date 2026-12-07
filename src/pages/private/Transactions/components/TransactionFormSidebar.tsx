@@ -5,7 +5,7 @@ import { X } from 'lucide-react';
 // Component imports
 import {
   InputDateTime,
-  InputNumber,
+  InputCurrency,
   InputText,
   SelectField,
   TextArea,
@@ -231,7 +231,7 @@ export default function TransactionFormSidebar({
               value={values.category}
               onChange={(event) => updateField('category', event.target.value)}
             />
-            <InputNumber
+            <InputCurrency
               disabled={isSaving}
               fieldClassName="form-grid__item--span-1"
               id="transaction-amount"
@@ -239,9 +239,8 @@ export default function TransactionFormSidebar({
               min="0.01"
               placeholder="0,00"
               required
-              step="0.01"
               value={values.amount}
-              onChange={(event) => updateField('amount', event.target.value)}
+              onValueChange={(value) => updateField('amount', value)}
             />
             <InputDateTime
               disabled={isSaving}

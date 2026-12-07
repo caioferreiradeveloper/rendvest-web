@@ -50,11 +50,6 @@ export default function AboutPage() {
             visualizar seus planos com mais tranquilidade, sem transformar
             finanças em algo distante ou difícil de entender.
           </p>
-          <p>
-            Este é o começo de uma plataforma em construção. As páginas e os
-            formulários já dão forma à experiência; serviços de conta,
-            autenticação e envio de mensagens ainda precisam ser conectados.
-          </p>
         </div>
       </section>
       <section className="principles-section">
@@ -78,20 +73,6 @@ export default function AboutPage() {
               </article>
             ))}
           </div>
-        </div>
-      </section>
-      <section className="container creator-section">
-        <div className="creator-section__mark" aria-hidden="true">
-          <Leaf size={27} strokeWidth={1.5} />
-        </div>
-        <div>
-          <span className="eyebrow">Quem está por trás</span>
-          <h2>Uma ideia em construção, com propósito.</h2>
-          <p>
-            A Rendvest está sendo desenvolvida como um projeto independente. A
-            apresentação pessoal e a trajetória de seu criador serão incluídas
-            aqui quando essas informações estiverem definidas.
-          </p>
         </div>
       </section>
       <section className="container about-cta">

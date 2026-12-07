@@ -3,7 +3,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { X } from 'lucide-react';
 
 // Component imports
-import { InputDate, InputNumber, InputText, SelectField } from '@components/forms/fields';
+import { InputDate, InputCurrency, InputNumber, InputText, SelectField } from '@components/forms/fields';
 import InvoiceSelect from '@components/private/InvoiceSelect';
 import MessageAlert from '@components/ui/MessageAlert';
 import { Button, IconButton } from '@components/ui/buttons';
@@ -161,17 +161,16 @@ export default function MonthlyFormSidebar({
                     setValues((current) => ({ ...current, type, invoice: null }));
                   }}
                 />
-                <InputNumber
+                <InputCurrency
                   id="monthly-amount"
                   label="Valor (R$)"
                   fieldClassName="form-grid__item--span-2"
                   min="0.01"
                   max="9999999999.99"
-                  step="0.01"
                   required
                   disabled={isSaving}
                   value={values.amount}
-                  onChange={(event) => updateField('amount', event.target.value)}
+                  onValueChange={(value) => updateField('amount', value)}
                 />
               </>
             )}

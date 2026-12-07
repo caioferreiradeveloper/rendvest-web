@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import {
   InputDateTime,
-  InputNumber,
+  InputCurrency,
   SelectField,
 } from '@components/forms/fields';
 import MessageAlert from '@components/ui/MessageAlert';
@@ -331,7 +331,7 @@ export default function LoanDetailsSidebar({
                         </div>
 
                         <div className="loan-payment-screen__amount">
-                          <InputNumber
+                          <InputCurrency
                             autoFocus
                             disabled={isSaving}
                             fieldClassName="loan-payment-screen__amount-field"
@@ -343,10 +343,9 @@ export default function LoanDetailsSidebar({
                             min="0.01"
                             placeholder="0,00"
                             required
-                            step="0.01"
                             value={amount}
-                            onChange={(event) => {
-                              setAmount(event.target.value);
+                            onValueChange={(value) => {
+                              setAmount(value);
                               setFormError(null);
                             }}
                           />

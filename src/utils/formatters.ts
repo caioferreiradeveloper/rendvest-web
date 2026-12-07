@@ -14,6 +14,10 @@ const dateTimeFormatter = new Intl.DateTimeFormat('pt-BR', {
   timeStyle: 'short',
 });
 
+export function groupThousands(whole: string): string {
+  return whole.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
 export function formatCurrency(value: string | number): string {
   const amount = Number(value);
   return Number.isFinite(amount) ? currencyFormatter.format(amount) : '—';

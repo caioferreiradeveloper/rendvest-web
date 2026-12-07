@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Building2, X } from 'lucide-react';
-import { InputDate, InputNumber, InputText, SelectField } from '@components/forms/fields';
+import { InputDate, InputCurrency, InputNumber, InputText, SelectField } from '@components/forms/fields';
 import useRequiredFormValidation from '@hooks/useRequiredFormValidation';
 import MessageAlert from '@components/ui/MessageAlert';
 import Skeleton from '@components/ui/Skeleton';
@@ -49,11 +49,10 @@ export default function InvestmentFormSidebar({ onClose, onSave }: {
 }) {
   const dialogRef = useRef<HTMLElement>(null);
   const [query, setQuery] = useState('');
-  const [search, setSearch] = useState({ query: '', page: 1 });
+  const [search, setSearch] = useState<{ query: string } | null>(null);
   const [options, setOptions] = useState<AssetOption[]>([]);
   const [selected, setSelected] = useState('');
-  const [nextPage, setNextPage] = useState<number | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [catalogError, setCatalogError] = useState('');
   const [saveError, setSaveError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -81,10 +80,12 @@ export default function InvestmentFormSidebar({ onClose, onSave }: {
   }, []);
 
   useEffect(() => {
+    if (!search) return;
+    const { query: requestedQuery } = search;
     const controller = new AbortController();
     async function loadOptions() {
       try {
-        const data = await searchFundAssets(search.query, search.page, controller.signal);
+        const data = await searchFundAssets(requestedQuery, 1, controller.signal);
         if (controller.signal.aborted) return;
         const assets = data.results.map(({ ticker, name, segment }) => ({
           asset: ticker,
@@ -92,8 +93,7 @@ export default function InvestmentFormSidebar({ onClose, onSave }: {
           segment,
           label: name ? `${ticker} · ${name}` : ticker,
         }));
-        setOptions((previous) => search.page === 1 ? assets : [...previous, ...assets]);
-        setNextPage(data.next_page);
+        setOptions(assets);
       } catch (error) {
         if (!controller.signal.aborted) {
           setCatalogError(error instanceof Error ? error.message : 'Catálogo indisponível.');
@@ -119,17 +119,16 @@ export default function InvestmentFormSidebar({ onClose, onSave }: {
     return () => controller.abort();
   }, [selected, quoteAttempt]);
 
-  function loadPage(query: string, page: number) {
+  function searchFunds(text: string) {
+    const term = text.trim();
+    if (!term || loading || saving) return;
     setLoading(true);
     setCatalogError('');
-    if (page === 1) {
-      setOptions([]);
-      setSelected('');
-      setQuote(undefined);
-      setManualAmount(null);
-      setNextPage(null);
-    }
-    setSearch({ query: query.trim(), page });
+    setOptions([]);
+    setSelected('');
+    setQuote(undefined);
+    setManualAmount(null);
+    setSearch({ query: term });
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -197,10 +196,12 @@ export default function InvestmentFormSidebar({ onClose, onSave }: {
                 onKeyDown={(event) => {
                   if (event.key === 'Enter') {
                     event.preventDefault();
-                    loadPage(query, 1);
+                    searchFunds(query);
                   }
                 }} />
-              <Button variant="secondary" disabled={saving} onClick={() => loadPage(query, 1)}>Buscar</Button>
+              <Button variant="secondary" disabled={saving || loading || !query.trim()} onClick={() => searchFunds(query)}>
+                {loading ? 'Buscando…' : 'Buscar'}
+              </Button>
             </div>
             <SelectField id="investment-asset" label="Fundo imobiliário"
               options={options.map((option) => ({ value: option.asset, label: option.label }))}
@@ -211,20 +212,17 @@ export default function InvestmentFormSidebar({ onClose, onSave }: {
                 setSelected(ticker);
               }} required validationAttempted={hasAttemptedSubmit}
               fieldClassName="form-grid__item--span-4" disabled={saving || options.length === 0}
-              placeholder={loading ? 'Carregando catálogo…' : 'Selecione'} />
+              placeholder={loading ? 'Buscando FIIs…' : search ? 'Selecione' : 'Pesquise um FII primeiro'} />
             {loading && <div className="form-grid__item--span-4" role="status" aria-label="Carregando catálogo de ativos"><Skeleton width="62%" /></div>}
             {catalogError && (
               <div className="investment-feedback form-grid__item--span-4">
                 <MessageAlert className="investment-alert" kind="error" message={catalogError} />
-                <Button variant="secondary" size="small" disabled={saving} onClick={() => loadPage(search.query, search.page)}>Tentar novamente</Button>
+                <Button variant="secondary" size="small" disabled={saving} onClick={() => searchFunds(search?.query ?? query)}>Tentar novamente</Button>
               </div>
             )}
-            {nextPage !== null && !catalogError && (
-              <Button variant="secondary" size="small" className="form-grid__item--span-4 investment-entry-form__more" disabled={saving || loading} onClick={() => loadPage(search.query, nextPage)}>
-                Carregar mais FIIs
-              </Button>
+            {search && !loading && !catalogError && options.length === 0 && (
+              <p className="field__hint form-grid__item--span-4" role="status">Nenhum FII encontrado.</p>
             )}
-            {!loading && !catalogError && options.length === 0 && <p className="field__hint form-grid__item--span-4">Nenhum FII encontrado.</p>}
             {selectedFund && (
               <section className="investment-form-asset form-grid__item--span-4" aria-label="Detalhes do ativo">
                 <div className="investment-form-asset__identity">
@@ -257,10 +255,10 @@ export default function InvestmentFormSidebar({ onClose, onSave }: {
             <InputNumber id="investment-quantity" label="Cotas compradas" min="1" max="2147483647"
               step="1" required disabled={saving} fieldClassName="form-grid__item--span-2"
               value={quantity} onChange={(event) => setQuantity(event.target.value)} />
-            <InputNumber id="investment-amount" label="Valor aplicado (R$)" min="0.01" max="999999999999.99"
-              step="0.01" placeholder="0,00" required disabled={saving} fieldClassName="form-grid__item--span-2"
+            <InputCurrency id="investment-amount" label="Valor aplicado (R$)" min="0.01" max="999999999999.99"
+              placeholder="0,00" required disabled={saving} fieldClassName="form-grid__item--span-2"
               hint={calculatedAmount ? 'Cotação × quantidade. Você pode editar o valor.' : undefined}
-              value={amount} onChange={(event) => setManualAmount(event.target.value)} />
+              value={amount} onValueChange={(value) => setManualAmount(value)} />
             {manualAmount !== null && calculatedAmount && (
               <Button className="form-grid__item--span-4 investment-entry-form__more" variant="secondary"
                 size="small" disabled={saving} onClick={() => setManualAmount(null)}>

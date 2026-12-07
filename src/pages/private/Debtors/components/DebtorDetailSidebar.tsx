@@ -4,7 +4,7 @@ import { Eye, X } from 'lucide-react';
 
 // Component imports
 import { Button, IconButton } from '@components/ui/buttons';
-import { InputDateTime, InputNumber, SelectField } from '@components/forms/fields';
+import { InputDateTime, InputCurrency, SelectField } from '@components/forms/fields';
 import MessageAlert from '@components/ui/MessageAlert';
 
 // Config imports
@@ -161,16 +161,15 @@ export default function DebtorDetailSidebar({
               id="debtor-payment-form"
               onSubmit={handlePaymentSubmit}
             >
-              <InputNumber
+              <InputCurrency
                 disabled={isSaving}
                 id="debtor-payment-amount"
                 label="Valor recebido (R$)"
                 max={debtor.remaining_amount}
                 min="0.01"
                 required
-                step="0.01"
                 value={paymentAmount}
-                onChange={(event) => setPaymentAmount(event.target.value)}
+                onValueChange={(value) => setPaymentAmount(value)}
               />
               <SelectField
                 id="debtor-payment-bank"

@@ -13,6 +13,7 @@ import {
   authService,
   type AuthenticatedUser,
   type LoginCredentials,
+  type ProfileDetails,
 } from '@services/auth/authService';
 
 type AuthStatus =
@@ -28,6 +29,7 @@ interface AuthContextValue {
   retrySession: () => Promise<void>;
   login: (credentials: LoginCredentials) => Promise<void>;
   logout: () => Promise<void>;
+  updateProfile: (profile: Partial<ProfileDetails>) => Promise<AuthenticatedUser>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -107,9 +109,15 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }, []);
 
+  const updateProfile = useCallback(async (profile: Partial<ProfileDetails>) => {
+    const updatedUser = await authService.updateProfile(profile);
+    setUser((current) => current?.id === updatedUser.id ? updatedUser : current);
+    return updatedUser;
+  }, []);
+
   const value = useMemo(
-    () => ({ status, user, error, retrySession, login, logout }),
-    [status, user, error, retrySession, login, logout],
+    () => ({ status, user, error, retrySession, login, logout, updateProfile }),
+    [status, user, error, retrySession, login, logout, updateProfile],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
