@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { InputDecimal } from '@components/forms/fields';
 import { Button } from '@components/ui/buttons';
 import MessageAlert from '@components/ui/MessageAlert';
 import { loadGoalInvestmentPlan, type GoalInvestmentPlan } from '@services/goals/goalService';
@@ -49,20 +50,18 @@ export default function GoalPlan({ goalId }: { goalId: string }) {
     <section className="goals-plan" aria-labelledby="goal-plan-title" aria-busy={loading}>
       <h3 id="goal-plan-title">Plano de investimento</h3>
       <form className="goals-plan__cdi" onSubmit={recalculate}>
-        <label>
-          CDB (% do CDI)
-          <input
-            type="number"
-            min="1"
-            max="300"
-            step="0.01"
-            value={input}
-            placeholder="115"
-            disabled={loading}
-            required={!error}
-            onChange={(event) => setInput(event.target.value)}
-          />
-        </label>
+        <InputDecimal
+          id="goal-plan-cdi"
+          label="CDB (% do CDI)"
+          min="1"
+          max="300"
+          decimalPlaces={2}
+          value={input}
+          placeholder="0,00"
+          disabled={loading}
+          required={!error}
+          onValueChange={setInput}
+        />
         <Button type="submit" size="small" variant="secondary" disabled={loading}>
           {error ? 'Tentar novamente' : 'Recalcular'}
         </Button>

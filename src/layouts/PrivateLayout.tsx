@@ -1,5 +1,5 @@
-import { ArrowUpRight, LogOut, Sprout } from 'lucide-react';
-import { useState } from 'react';
+import { ArrowUpRight, LogOut, Settings, Sprout, UserRound } from 'lucide-react';
+import { useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   privateModules,
@@ -7,7 +7,7 @@ import {
 } from '@config/privateModules';
 import { administrationLinks } from '@config/administration';
 import Notifications from '@components/private/notifications/Notifications';
-import { Button, ButtonLink } from '@components/ui/buttons';
+import { Button, ButtonLink, IconButton } from '@components/ui/buttons';
 import { useToast } from '@contexts/ToastContext';
 import { useAuth } from '@hooks/useAuth';
 import { toApiAlert } from '@services/api/apiFeedback';
@@ -21,6 +21,7 @@ export default function PrivateLayout() {
   const dashboardPath = isStaff ? administrationLinks.dashboard.path : privateModules.dashboard.path;
   const { showToast } = useToast();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const settingsPopup = useRef<HTMLDivElement>(null);
   const isTablePage = [
     privateModules.transactions.path,
     privateModules.payables.path,
@@ -106,7 +107,6 @@ export default function PrivateLayout() {
         </nav>
 
         <div className="private-sidebar__bottom">
-          <span>Área interna em construção</span>
           <ButtonLink
             className="private-sidebar__public-link"
             icon={<ArrowUpRight size="var(--icon-size-15)" />}
@@ -125,20 +125,32 @@ export default function PrivateLayout() {
             Rendvest <span>/</span> {areaLabel}
           </span>
           <div className="private-topbar__actions">
-            <span className="private-topbar__status">
-              <span /> Em desenvolvimento
-            </span>
             <Notifications />
-            <Button
-              className="private-topbar__logout"
-              disabled={isLoggingOut}
-              icon={<LogOut size="var(--icon-size-15)" />}
-              onClick={handleLogout}
-              size="small"
+            <IconButton
+              className="private-topbar__settings"
+              icon={<Settings size={18} />}
+              label="Configurações"
+              popoverTarget="account-settings"
               variant="text"
-            >
-              {isLoggingOut ? 'Saindo…' : 'Sair'}
-            </Button>
+            />
+            <div className="private-topbar__popup" id="account-settings" popover="auto" ref={settingsPopup}>
+              <ButtonLink
+                icon={<UserRound size={16} />}
+                onClick={() => settingsPopup.current?.hidePopover()}
+                to="/app/perfil"
+                variant="text"
+              >
+                Perfil
+              </ButtonLink>
+              <Button
+                disabled={isLoggingOut}
+                icon={<LogOut size={16} />}
+                onClick={handleLogout}
+                variant="text"
+              >
+                {isLoggingOut ? 'Saindo…' : 'Sair'}
+              </Button>
+            </div>
           </div>
         </header>
         <Outlet />

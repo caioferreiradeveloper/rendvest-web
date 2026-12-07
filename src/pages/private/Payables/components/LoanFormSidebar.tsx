@@ -2,6 +2,8 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { X } from 'lucide-react';
 import {
   InputDate,
+  InputCurrency,
+  InputDecimal,
   InputNumber,
   SelectField,
 } from '@components/forms/fields';
@@ -198,7 +200,7 @@ export default function LoanFormSidebar({
               validationAttempted={hasAttemptedSubmit}
               value={values.bank}
             />
-            <InputNumber
+            <InputCurrency
               autoFocus
               disabled={isSaving}
               fieldClassName="form-grid__item--span-2"
@@ -207,13 +209,12 @@ export default function LoanFormSidebar({
               min="0.01"
               placeholder="0,00"
               required
-              step="0.01"
               value={values.contracted_amount}
-              onChange={(event) =>
-                updateField('contracted_amount', event.target.value)
+              onValueChange={(value) =>
+                updateField('contracted_amount', value)
               }
             />
-            <InputNumber
+            <InputCurrency
               disabled={isSaving}
               fieldClassName="form-grid__item--span-1"
               id="loan-iof-amount"
@@ -221,38 +222,37 @@ export default function LoanFormSidebar({
               min="0"
               placeholder="0,00"
               required
-              step="0.01"
               value={values.iof_amount}
-              onChange={(event) =>
-                updateField('iof_amount', event.target.value)
+              onValueChange={(value) =>
+                updateField('iof_amount', value)
               }
             />
-            <InputNumber
+            <InputDecimal
               disabled={isSaving}
               fieldClassName="form-grid__item--span-1"
               id="loan-monthly-interest-percentage"
               label="Taxa efetiva mensal (%)"
               min="0"
-              placeholder="Ex.: 8,45"
+              placeholder="0,0000"
               required
-              step="0.0001"
+              decimalPlaces={4}
               value={values.monthly_interest_percentage}
-              onChange={(event) =>
-                updateField('monthly_interest_percentage', event.target.value)
+              onValueChange={(value) =>
+                updateField('monthly_interest_percentage', value)
               }
             />
-            <InputNumber
+            <InputDecimal
               disabled={isSaving}
               fieldClassName="form-grid__item--span-1"
               id="loan-monthly-cet-percentage"
               label="CET mensal (%)"
               min="0"
-              placeholder="Ex.: 8,888"
+              placeholder="0,0000"
               required
-              step="0.0001"
+              decimalPlaces={4}
               value={values.monthly_cet_percentage}
-              onChange={(event) =>
-                updateField('monthly_cet_percentage', event.target.value)
+              onValueChange={(value) =>
+                updateField('monthly_cet_percentage', value)
               }
             />
             <InputNumber

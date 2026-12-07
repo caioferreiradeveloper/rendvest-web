@@ -1,0 +1,28 @@
+dialog.investment-form-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  max-width: 100%;
+  max-height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--color-text-primary);
+  // Keep fixed autocomplete menus positioned relative to the viewport.
+  animation: transaction-fade-in 160ms ease both;
+
+  &:not([open]) {
+    display: none;
+  }
+
+  &::backdrop {
+    background: rgb(17 28 20 / 44%);
+    animation: transaction-fade-in 160ms ease both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.investment-form-drawer,
+  dialog.investment-form-drawer::backdrop {
+    animation: none;
+  }
+}

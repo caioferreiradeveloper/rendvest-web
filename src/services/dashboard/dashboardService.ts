@@ -8,7 +8,14 @@ export interface MonthlyFlow {
   net: string;
 }
 
+export interface InvestmentPortfolio {
+  total_invested: string;
+  balance: string;
+  allocation: { id: string; category: string; amount: string }[];
+}
+
 export interface DashboardData {
+  investments: InvestmentPortfolio;
   as_of: string;
   transactions: { balance: string; income: string; expenses: string; net: string; transaction_count: number };
   loans: { active_count: number; outstanding: string; paid_this_month: string; overdue_installments: number };

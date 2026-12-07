@@ -5,7 +5,7 @@ import { X } from 'lucide-react';
 // Component imports
 import {
   InputDateTime,
-  InputNumber,
+  InputCurrency,
   InputText,
   TextArea,
 } from '@components/forms/fields';
@@ -183,7 +183,7 @@ export default function DebtorFormSidebar({
                 updateField('occurred_at', event.target.value)
               }
             />
-            <InputNumber
+            <InputCurrency
               disabled={isSaving}
               fieldClassName="form-grid__item--span-1"
               id="debtor-amount"
@@ -192,9 +192,8 @@ export default function DebtorFormSidebar({
               min="0.01"
               placeholder="0,00"
               required
-              step="0.01"
               value={values.amount}
-              onChange={(event) => updateField('amount', event.target.value)}
+              onValueChange={(value) => updateField('amount', value)}
             />
             <TextArea
               disabled={isSaving}

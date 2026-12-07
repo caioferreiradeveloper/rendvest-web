@@ -51,9 +51,6 @@ As rotas internas ficam sob `/app`:
 - `/app/acoes`
 - `/app/fiis`
 
-Ganhos e gastos e empréstimos já possuem integração com a API. O
-módulo Devedores está preparado para o contrato REST descrito abaixo, cuja API
-está em desenvolvimento. Os demais módulos ainda exibem “Em andamento”.
 As rotas privadas passam pelo guard de autenticação e dependem da validação de
 sessão pelo backend antes de serem exibidas.
 
@@ -74,12 +71,11 @@ principal, cria a despesa vinculada e mantém os valores das demais parcelas.
 
 ### Devedores
 
-O frontend está preparado para o contrato REST em desenvolvimento:
+O módulo Devedores usa
 `GET/POST /api/v1/debtors/` e `GET/PATCH/DELETE /api/v1/debtors/{id}/`.
 O cadastro usa `name`, `occurred_at` (data no formato `YYYY-MM-DD`) e `amount`.
 A listagem aceita `page` e `page_size` e retorna uma lista ou um objeto com
-`results`, `count` e `next`. A integração ficará operacional quando esses
-endpoints estiverem disponíveis no backend.
+`results`, `count` e `next`.
 
 ## Autenticação e API
 

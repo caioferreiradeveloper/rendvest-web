@@ -12,6 +12,7 @@ export interface Transaction {
   occurred_at: string;
   invoice?: string | null;
   invoice_month?: string | null;
+  investment_generated?: boolean;
   created_at?: string;
   updated_at?: string;
 }

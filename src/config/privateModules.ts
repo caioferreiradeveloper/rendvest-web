@@ -6,6 +6,7 @@ import {
   CircleDollarSign,
   HandCoins,
   LayoutDashboard,
+  Landmark,
   ShoppingBag,
   Target,
   type LucideIcon,
@@ -60,6 +61,12 @@ export const privateModules = {
     description: 'Acompanhe suas aplicações em fundos imobiliários.',
     icon: ChartNoAxesCombined,
   },
+  fixedIncome: {
+    path: '/app/renda-fixa',
+    title: 'Renda fixa',
+    description: 'Acompanhe aplicações, vencimentos e rendimentos confirmados.',
+    icon: Landmark,
+  },
   fiis: {
     path: '/app/fiis',
     title: 'Fundos Imobiliários',
@@ -84,6 +91,6 @@ export const privateNavigationGroups: {
   },
   {
     title: 'Investimentos',
-    modules: ['investments', 'fiis'],
+    modules: ['investments', 'fixedIncome', 'fiis'],
   },
 ];

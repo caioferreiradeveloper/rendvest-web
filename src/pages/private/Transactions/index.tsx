@@ -561,12 +561,14 @@ function TransactionRow({
           icon={<Pencil size="var(--icon-size-16)" />}
           label={`Editar ${isIncome ? 'ganho' : 'gasto'}: ${transaction.category}`}
           onClick={onEdit}
+          disabled={transaction.investment_generated}
         />
         <IconButton
           className="transaction-table__delete"
           icon={<Trash2 size="var(--icon-size-16)" />}
           label={`Excluir ${isIncome ? 'ganho' : 'gasto'}: ${transaction.category}`}
           onClick={onDelete}
+          disabled={transaction.investment_generated}
         />
       </td>
     </tr>

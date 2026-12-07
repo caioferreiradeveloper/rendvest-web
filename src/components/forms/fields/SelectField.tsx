@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown } from 'lucide-react';
-import FieldShell from './FieldShell';
+import FieldShell, { getFieldDescriptionIds } from './FieldShell';
 import BankLogo from '../../ui/BankLogo';
 import './SelectField.scss';
 
@@ -26,6 +26,10 @@ interface SelectFieldProps<Value extends string> {
   fieldClassName?: string;
 }
 
+function normalizeSearch(value: string) {
+  return value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('pt-BR');
+}
+
 export default function SelectField<Value extends string>({
   id,
   label,
@@ -41,15 +45,26 @@ export default function SelectField<Value extends string>({
   fieldClassName,
 }: SelectFieldProps<Value>) {
   const [isOpen, setIsOpen] = useState(false);
+  const [query, setQuery] = useState<string | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
-  const triggerRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const matchingIndex = options.findIndex((option) => option.value === value);
-  const selectedIndex = Math.max(0, matchingIndex);
-  const selectedOption = matchingIndex < 0 && placeholder ? undefined : options[selectedIndex];
+  const selectedOption = matchingIndex < 0 && placeholder ? undefined : options[Math.max(0, matchingIndex)];
+  const searchTerms = normalizeSearch(query ?? '').trim().split(/\s+/);
+  const visibleOptions = searchTerms[0] ? options.filter((option) => {
+    const normalizedLabel = normalizeSearch(option.label);
+    return searchTerms.every((term) => normalizedLabel.includes(term));
+  }) : options;
+  const expanded = isOpen && !disabled;
+  const activeOption = visibleOptions[activeIndex];
+  const logoDomain = query === null ? selectedOption?.logoDomain : undefined;
 
-  const expanded = isOpen && !disabled && options.length > 0;
+  function closeList() {
+    setIsOpen(false);
+    setQuery(null);
+  }
 
   // Position the portaled options against the trigger without affecting the form's scroll area.
   useLayoutEffect(() => {
@@ -82,13 +97,13 @@ export default function SelectField<Value extends string>({
     function handleOutsideClick(event: PointerEvent) {
       const target = event.target as Node;
       if (!trigger?.contains(target) && !list?.contains(target)) {
-        setIsOpen(false);
+        closeList();
       }
     }
 
     function handleScroll(event: Event) {
       if (event.target !== list) {
-        setIsOpen(false);
+        closeList();
       }
     }
 
@@ -101,7 +116,7 @@ export default function SelectField<Value extends string>({
       window.removeEventListener('scroll', handleScroll, true);
       document.removeEventListener('pointerdown', handleOutsideClick);
     };
-  }, [expanded, options.length]);
+  }, [expanded, visibleOptions.length]);
 
   useLayoutEffect(() => {
     const list = listRef.current;
@@ -117,38 +132,40 @@ export default function SelectField<Value extends string>({
     } else if (optionRect.bottom > listTop + list.clientHeight) {
       list.scrollTop += optionRect.bottom - (listTop + list.clientHeight);
     }
-  }, [activeIndex, expanded]);
+  }, [activeIndex, expanded, query]);
 
   function chooseOption(option: SelectFieldOption<Value>) {
     onChange(option.value);
-    setIsOpen(false);
+    closeList();
   }
 
-  function handleTriggerKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+  function openList() {
+    setActiveIndex(Math.max(0, matchingIndex));
+    setIsOpen(true);
+    triggerRef.current?.select();
+  }
+
+  function handleTriggerKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.nativeEvent.isComposing) return;
     if (event.key === 'Escape' && expanded) {
       event.preventDefault();
       event.stopPropagation();
-      setIsOpen(false);
+      closeList();
     } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       if (!expanded) {
-        setActiveIndex(selectedIndex);
-        setIsOpen(true);
+        openList();
         return;
       }
 
       const direction = event.key === 'ArrowDown' ? 1 : -1;
-      setActiveIndex((current) =>
-        (current + direction + options.length) % options.length,
-      );
-    } else if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      if (expanded && options[activeIndex]) {
-        chooseOption(options[activeIndex]);
-      } else {
-        setActiveIndex(selectedIndex);
-        setIsOpen(true);
+      if (visibleOptions.length) {
+        setActiveIndex((current) => (Math.min(current, visibleOptions.length - 1)
+          + direction + visibleOptions.length) % visibleOptions.length);
       }
+    } else if (event.key === 'Enter' && expanded) {
+      event.preventDefault();
+      if (activeOption) chooseOption(activeOption);
     }
   }
 
@@ -163,52 +180,45 @@ export default function SelectField<Value extends string>({
       required={required}
     >
       <div className="select-field">
-        <button
-          aria-activedescendant={
-            expanded ? `${id}-option-${activeIndex}` : undefined
-          }
+        <input
+          aria-activedescendant={expanded && activeOption ? `${id}-option-${activeIndex}` : undefined}
+          aria-autocomplete="list"
           aria-controls={expanded ? `${id}-options` : undefined}
+          aria-describedby={getFieldDescriptionIds(id, hint, error)}
           aria-expanded={expanded}
           aria-haspopup="listbox"
-          aria-invalid={
-            Boolean(error) ||
-            Boolean(validationAttempted && required && !value)
-          }
+          aria-invalid={Boolean(error) || Boolean(validationAttempted && required && !value)}
           aria-required={required}
-          className="field-control select-field__trigger"
+          autoComplete="off"
+          className={`field-control select-field__trigger${logoDomain ? ' select-field__trigger--with-logo' : ''}`}
           data-required-empty={required && !value ? 'true' : undefined}
           disabled={disabled}
           id={id}
-          onClick={() => {
-            setActiveIndex(selectedIndex);
-            setIsOpen((open) => !open);
+          onClick={() => { if (!expanded) openList(); }}
+          onBlur={closeList}
+          onFocus={(event) => event.currentTarget.select()}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setActiveIndex(0);
+            setIsOpen(true);
           }}
-          onBlur={() => setIsOpen(false)}
           onKeyDown={handleTriggerKeyDown}
+          placeholder={expanded ? 'Pesquisar…' : placeholder}
           ref={triggerRef}
           role="combobox"
-          type="button"
-        >
-          <span className="select-field__value">
-            {selectedOption ? (
-              <>
-                {selectedOption.logoDomain && (
-                  <BankLogo
-                    label={selectedOption.label}
-                    logoDomain={selectedOption.logoDomain}
-                    size="small"
-                  />
-                )}
-                <span>{selectedOption.label}</span>
-              </>
-            ) : <span>{placeholder}</span>}
+          type="text"
+          value={query ?? selectedOption?.label ?? ''}
+        />
+        {logoDomain && selectedOption && (
+          <span className="select-field__logo" aria-hidden="true">
+            <BankLogo label={selectedOption.label} logoDomain={logoDomain} size="small" />
           </span>
-          <ChevronDown
-            aria-hidden="true"
-            className={expanded ? 'select-field__chevron is-open' : 'select-field__chevron'}
-            size="var(--icon-size-16)"
-          />
-        </button>
+        )}
+        <ChevronDown
+          aria-hidden="true"
+          className={expanded ? 'select-field__chevron is-open' : 'select-field__chevron'}
+          size="var(--icon-size-16)"
+        />
         {expanded && createPortal(
           <div
             className="select-field__options"
@@ -217,7 +227,10 @@ export default function SelectField<Value extends string>({
             role="listbox"
             aria-labelledby={`${id}-label`}
           >
-            {options.map((option, index) => (
+            {visibleOptions.length === 0 && (
+              <div className="select-field__empty" role="status">Nenhuma opção encontrada.</div>
+            )}
+            {visibleOptions.map((option, index) => (
               <button
                 aria-selected={option.value === value}
                 className={`select-field__option ${

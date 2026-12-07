@@ -1,5 +1,6 @@
 // React imports
 import { lazy, Suspense } from 'react';
+import { TriangleAlert } from 'lucide-react';
 import { Navigate, Route, Routes, useParams } from 'react-router-dom';
 import { cookiePolicyPath } from '@components/privacy/cookiePolicy';
 import CookiePolicyPage from '@pages/public/CookiePolicy';
@@ -18,7 +19,7 @@ import RegisterPage from '@pages/public/Register';
 import DashboardPage from '@pages/private/Dashboard';
 import DebtorsPage from '@pages/private/Debtors';
 import FiisPage from '@pages/private/Fiis';
-import InvestmentsPage from '@pages/private/Investments';
+import FixedIncomePage from '@pages/private/FixedIncome';
 import FundDetailPage from '@pages/private/Fiis/FundDetailPage';
 import { privateModules } from '@config/privateModules';
 import MonthliesPage from '@pages/private/Monthlies';
@@ -33,6 +34,7 @@ import LoginPage from '@pages/public/Login';
 import NotFoundPage from '@pages/public/NotFound';
 
 const GoalsPage = lazy(() => import('@pages/private/Goals'));
+const ProfilePage = lazy(() => import('@pages/private/Profile'));
 
 function LegacyFundRedirect() {
   const { ticker = '' } = useParams();
@@ -51,6 +53,7 @@ export default function AppRoutes() {
         }
       >
         <Route index element={<Navigate to="dashboard" replace />} />
+        <Route path="perfil" element={<Suspense fallback={<p role="status">Carregando perfil…</p>}><ProfilePage /></Suspense>} />
         <Route element={<RequireFinancialArea />}>
           <Route path="dashboard" element={<DashboardPage />} />
           <Route path="lancamentos" element={<TransactionsPage />} />
@@ -60,7 +63,17 @@ export default function AppRoutes() {
           <Route path="metas" element={<Suspense fallback={<p role="status">Carregando metas…</p>}><GoalsPage /></Suspense>} />
           <Route path="mensalidades" element={<MonthliesPage />} />
           <Route path="assinaturas" element={<Navigate to="/app/mensalidades" replace />} />
-          <Route path="investimentos" element={<InvestmentsPage />} />
+          <Route path="renda-fixa" element={<FixedIncomePage />} />
+          <Route path="investimentos" element={
+            <main className="investment-placeholder">
+              <div className="investment-placeholder__notice">
+                <span className="investment-placeholder__icon">
+                  <TriangleAlert size={26} aria-hidden="true" />
+                </span>
+                <h1>Módulo em Desenvolvimento</h1>
+              </div>
+            </main>
+          } />
           <Route path="investimentos/mercado" element={<Navigate to={privateModules.fiis.path} replace />} />
           <Route path="investimentos/mercado/fundos/:ticker" element={<LegacyFundRedirect />} />
           <Route path="acoes" element={<StocksPage />} />

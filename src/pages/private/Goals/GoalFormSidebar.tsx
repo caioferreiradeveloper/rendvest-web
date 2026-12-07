@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { InputDate, InputNumber, InputText, SelectField } from '@components/forms/fields';
+import { InputDate, InputCurrency, InputText, SelectField } from '@components/forms/fields';
 import MessageAlert from '@components/ui/MessageAlert';
 import { Button } from '@components/ui/buttons';
 import { allowsPlan, goalAmountLabel, goalTypes, hasManualAmount, monthsUntil, type Goal, type GoalType } from './goalModel';
@@ -55,11 +55,11 @@ export default function GoalFormSidebar({ goal, today, saving, saveError, onSave
             disabled={saving}
             fieldClassName="form-grid__item--span-4"
           />
-          <InputNumber id="goal-target" name="target" label={type === 'dividends' ? 'Meta mensal (R$)' : 'Valor da meta (R$)'}
-            min="0.01" max={maxAmount} step="0.01" defaultValue={goal?.target} required disabled={saving} fieldClassName="form-grid__item--span-2" />
+          <InputCurrency id="goal-target" name="target" label={type === 'dividends' ? 'Meta mensal (R$)' : 'Valor da meta (R$)'}
+            min="0.01" max={maxAmount} defaultValue={goal?.target} required disabled={saving} fieldClassName="form-grid__item--span-2" />
           {hasManualAmount(type) && (
-            <InputNumber key={type} id="goal-amount" name="manualAmount" label={goalAmountLabel(type)}
-              min="0" max={maxAmount} step="0.01" defaultValue={goal?.type === type ? goal.manualAmount : 0} required disabled={saving} fieldClassName="form-grid__item--span-2" />
+            <InputCurrency key={type} id="goal-amount" name="manualAmount" label={goalAmountLabel(type)}
+              min="0" max={maxAmount} defaultValue={goal?.type === type ? goal.manualAmount : 0} required disabled={saving} fieldClassName="form-grid__item--span-2" />
           )}
           {type !== 'dividends' && (
             <InputDate id="goal-deadline" name="deadline" label="Data-alvo (opcional)"
@@ -67,8 +67,8 @@ export default function GoalFormSidebar({ goal, today, saving, saveError, onSave
               value={deadline} onChange={(event) => setDeadline(event.target.value)} disabled={saving} fieldClassName="form-grid__item--span-2" />
           )}
           {allowsPlan(type) && deadline && (
-            <InputNumber id="goal-budget" name="budget" label="Aporte disponível (R$/mês)"
-              min="0" max={maxAmount} step="0.01" defaultValue={goal?.budget ?? undefined} disabled={saving} fieldClassName="form-grid__item--span-2" />
+            <InputCurrency id="goal-budget" name="budget" label="Aporte disponível (R$/mês)"
+              min="0" max={maxAmount} defaultValue={goal?.budget ?? undefined} disabled={saving} fieldClassName="form-grid__item--span-2" />
           )}
           <p className="goals-field-note form-grid__item--span-4">{goalTypes[type].source}</p>
         </div>

@@ -1,3 +1,4 @@
+import { InputCurrency } from '@components/forms/fields';
 import { ArrowLeft, Building2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
@@ -368,11 +369,15 @@ function FundSimulator({ price, distribution, paidAt }: { price: number | null; 
               <button type="button" aria-pressed={mode === 'amount'} disabled={!hasQuote} onClick={() => setMode('amount')}>Por valor</button>
               <button type="button" aria-pressed={mode === 'shares'} onClick={() => setMode('shares')}>Por cotas</button>
             </div>
-            <label>{mode === 'amount' ? 'Valor a aplicar (R$)' : 'Quantidade de cotas'}
-              <input className="field-control" type="number" min={0} step={mode === 'amount' ? '0.01' : '1'}
-                value={mode === 'amount' ? amount : shares}
-                onChange={(event) => (mode === 'amount' ? setAmount : setShares)(event.target.value)} />
-            </label>
+            {mode === 'amount' ? (
+              <InputCurrency id="fund-simulator-amount" label="Valor a aplicar (R$)" min={0}
+                value={amount} onValueChange={setAmount} />
+            ) : (
+              <label>Quantidade de cotas
+                <input className="field-control" type="number" min={0} step="1"
+                  value={shares} onChange={(event) => setShares(event.target.value)} />
+              </label>
+            )}
             <label>Período de {months} {months === 1 ? 'mês' : 'meses'}
               <input type="range" min={1} max={60} value={months} onChange={(event) => setMonths(Number(event.target.value))} />
             </label>
